@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Электрон — магазин электроники</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@600;700&family=Archivo:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceef1; --panel:#ffffff; --ink:#10141a; --muted:#5d6675; --line:#cfd4db;
+  --tag:#ffd23f; --tag-ink:#10141a; --blue:#2146d6; --sale:#d4231a; --ok:#14804a;
+  --head:'Archivo Narrow','Arial Narrow',sans-serif;
+  --body:'Archivo','Segoe UI',Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1319;--panel:#1a212b;--ink:#eef1f5;--muted:#9ba5b5;--line:#2d3746;--blue:#7b9bff;--sale:#ff7b73;--ok:#4cc38a}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body)}
+header{max-width:1200px;margin:auto;padding:36px 24px 16px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1}
+h1{font-size:clamp(44px,8vw,84px);font-weight:700;letter-spacing:-.02em}
+#status{font-size:14px;color:var(--muted);border:1px solid var(--line);padding:4px 10px;border-radius:3px}
+main{max-width:1200px;margin:auto;padding:8px 24px 64px;display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start}
+@media(max-width:940px){main{grid-template-columns:1fr}}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+input,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:9px 10px;width:100%}
+.tools input{flex:2 1 200px}.tools select{flex:1 1 150px}
+input[aria-invalid=true]{border-color:var(--sale);box-shadow:0 0 0 1px var(--sale)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:3px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card .cat{font-size:13px;color:var(--muted)}
+.card h3{font-size:22px;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:14px;flex:1}
+.rate{font-size:14px}.rate b{font-weight:600}
+.tagp{align-self:flex-start;background:var(--tag);color:var(--tag-ink);padding:6px 12px 4px;border-radius:2px;font:700 30px/1 var(--head)}
+.tagp s{display:block;font:500 14px var(--body);opacity:.65}
+.off{color:var(--sale);font-weight:600;font-size:14px}
+.card button,.sm{font:600 15px var(--body);background:var(--ink);color:var(--bg);border:0;border-radius:3px;padding:10px;cursor:pointer}
+.card button:disabled{opacity:.4;cursor:not-allowed}
+aside{background:var(--panel);border:1px solid var(--line);border-top:6px solid var(--tag);border-radius:3px;padding:18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:940px){aside{position:static;max-height:none}}
+h2{font-size:28px;font-weight:700;margin-bottom:10px}
+.line{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.line b{font-weight:600}.line small{color:var(--muted)}
+.qty{display:flex;align-items:center;gap:6px;grid-column:1/-1}
+.qty button{width:30px;height:30px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer;font-size:16px}
+.qty .rm{width:auto;padding:0 10px;font-size:13px;margin-left:auto}
+.empty{color:var(--muted);padding:8px 0 14px}
+.promo{display:flex;gap:8px;margin:10px 0 4px}
+.promo button{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:0 14px;font:600 14px var(--body);cursor:pointer}
+#pmsg{font-size:14px;min-height:20px}
+dl{margin:8px 0;border-top:2px dashed var(--line);padding-top:8px}
+dl div{display:flex;justify-content:space-between;padding:2px 0;color:var(--muted)}
+dd{margin:0;color:var(--ink);font-weight:600}
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 4px}
+.total span{font:700 20px var(--head)}
+.total strong{font:700 44px/1 var(--head);background:var(--tag);color:var(--tag-ink);padding:6px 10px 3px;border-radius:2px}
+h3.d{font-size:20px;margin:16px 0 2px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 3px}
+.err{color:var(--sale);font-size:13px;min-height:0}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px}.chk input{width:18px;height:18px}
+.chk label{margin:0;font-weight:400;color:var(--muted)}
+#pay{margin-top:14px;width:100%;font:700 20px var(--head);background:var(--blue);color:#fff;border:0;border-radius:3px;padding:14px;cursor:pointer}
+#pay:disabled{opacity:.5;cursor:wait}
+#msg{margin-top:10px;font-weight:600;min-height:22px}
+#msg.ok{color:var(--ok)}#msg.bad{color:var(--sale)}
+@media (prefers-reduced-motion:no-preference){#msg{transition:color .2s}}
+.hr{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.bell{font:600 14px var(--body);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:5px 10px;cursor:pointer}
+.bell b{display:inline-block;min-width:20px;text-align:center;margin-left:6px;background:var(--line);border-radius:10px;padding:0 6px}
+.bell.on b{background:var(--sale);color:#fff}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;border-bottom:2px solid var(--line)}
+.tabs button{font:700 17px var(--head);background:none;color:var(--muted);border:0;border-bottom:4px solid transparent;margin-bottom:-2px;padding:10px 14px;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--tag)}
+.panel[hidden]{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chips span{font-size:13px;border:1px solid var(--line);border-radius:3px;padding:1px 7px;color:var(--muted)}
+.acts{display:flex;gap:6px}.acts button{flex:1}
+.ghost,.card .ghost{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:8px;font:600 13px var(--body);cursor:pointer}
+.step{color:var(--muted);margin:0 0 6px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-bottom:16px}.bar i{display:block;height:100%;background:var(--tag);border-radius:3px}
+.q{font-size:30px;margin-bottom:12px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.opt{font:600 16px var(--body);background:var(--panel);color:var(--ink);border:2px solid var(--ink);border-radius:3px;padding:12px 16px;cursor:pointer}
+.opt:hover{background:var(--tag);color:var(--tag-ink)}
+#picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:12px 0}
+.why{margin:0;padding-left:18px;font-size:14px;color:var(--muted);flex:1}
+.hint{font-size:14px;color:var(--muted)}
+.wrap{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line)}
+.cmp th,.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp thead th{font:700 20px var(--head)}
+.cmp tbody th{color:var(--muted);font-weight:500;width:34%}
+.cmp td.best{background:var(--tag);color:var(--tag-ink);font-weight:700}
+.cmp em{font-style:normal;font-size:11px;border:1px solid currentColor;border-radius:2px;padding:0 4px;margin-left:6px;text-transform:uppercase}
+.verdict{margin-top:12px;font-weight:600}
+.wf{display:grid;gap:2px;max-width:520px}
+.nt{padding:10px 0;border-top:1px solid var(--line)}
+.nt.new{border-left:4px solid var(--sale);padding-left:10px}
+.nt small{display:block;color:var(--muted)}
+#wmsg{margin-top:10px;font-weight:600;min-height:22px}#wmsg.ok{color:var(--ok)}#wmsg.bad{color:var(--sale)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Электрон</h1>
+  <div class="hr">
+    <button class="bell" id="bell" data-go="watch" type="button" aria-label="Уведомления о цене">Уведомления <b id="bellN">0</b></button>
+    <span id="status">Подключение…</span>
+  </div>
+</header>
+
+<main>
+  <section aria-label="Разделы магазина">
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="catalog" aria-selected="true">Каталог</button>
+      <button role="tab" data-tab="wizard" aria-selected="false">Мастер подбора</button>
+      <button role="tab" data-tab="compare" id="tabCmp" aria-selected="false">Сравнение (0/2)</button>
+      <button role="tab" data-tab="watch" aria-selected="false">Слежение за ценой</button>
+    </nav>
+    <div id="tab-catalog" class="panel">
+    <div class="tools">
+      <input id="q" type="search" placeholder="Найти товар или бренд" aria-label="Поиск">
+      <select id="cat" aria-label="Категория"><option value="0">Все категории</option></select>
+      <select id="sort" aria-label="Сортировка">
+        <option value="rating">По рейтингу</option>
+        <option value="price-asc">Сначала дешевле</option>
+        <option value="price-desc">Сначала дороже</option>
+        <option value="title">По названию</option>
+      </select>
+    </div>
+    <div id="grid"></div>
+    </div>
+
+    <div id="tab-wizard" class="panel" hidden></div>
+    <div id="tab-compare" class="panel" hidden></div>
+
+    <div id="tab-watch" class="panel" hidden>
+      <h2>Слежение за ценой</h2>
+      <p class="hint">Подпишитесь на товар: когда цена упадёт (в том числе из-за акции на категорию), вы получите уведомление. Можно задать желаемую цену.</p>
+      <div class="wf">
+        <label for="wemail">Ваш email</label><input id="wemail" type="email" autocomplete="email">
+        <label for="wsel">Товар</label><select id="wsel"></select>
+        <label for="wtarget">Сообщить, когда цена станет не выше, ₸ (необязательно)</label><input id="wtarget" type="number" min="1" step="1000">
+      </div>
+      <div class="acts" style="max-width:520px;margin-top:12px">
+        <button id="wsub" class="sm" type="button" style="padding:12px 18px">Следить за ценой</button>
+        <button id="wdrop" class="ghost" type="button" hidden>Демо: снизить цену на 10%</button>
+      </div>
+      <div id="wmsg" role="status"></div>
+      <p class="hint" id="whint" hidden>Для показа на защите выполните в SQL Editor <code>update products set price = 400000 where id = 1;</code> и подождите до 30 секунд: уведомление появится у подписчика a.smirnov@example.com.</p>
+      <div id="wlists"></div>
+    </div>
+  </section>
+
+  <aside aria-label="Корзина и доставка">
+    <h2>Корзина</h2>
+    <div id="cart"></div>
+    <div class="promo">
+      <input id="promo" placeholder="Промокод" aria-label="Промокод">
+      <button id="applyPromo" type="button">Применить</button>
+    </div>
+    <div id="pmsg"></div>
+    <dl>
+      <div><dt>Товары</dt><dd id="r-sub">0 ₸</dd></div>
+      <div><dt>Скидка по категориям</dt><dd id="r-cat">−0 ₸</dd></div>
+      <div><dt>Промокод</dt><dd id="r-promo">−0 ₸</dd></div>
+    </dl>
+    <div class="total"><span>Итого</span><strong id="r-total">0 ₸</strong></div>
+
+    <h3 class="d">Доставка</h3>
+    <label for="name">Имя и фамилия</label><input id="name" autocomplete="name"><div class="err" id="e-name"></div>
+    <label for="phone">Телефон</label><input id="phone" type="tel" placeholder="+7 701 000 00 00" autocomplete="tel"><div class="err" id="e-phone"></div>
+    <label for="email">Email</label><input id="email" type="email" autocomplete="email"><div class="err" id="e-email"></div>
+    <label for="addr">Город, улица, дом, квартира</label><input id="addr" autocomplete="street-address"><div class="err" id="e-addr"></div>
+    <div class="chk"><input id="fail" type="checkbox"><label for="fail">Имитировать сбой оплаты (для защиты проекта)</label></div>
+    <button id="pay" type="button">Оформить и оплатить</button>
+    <div id="msg" role="status"></div>
+  </aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ===== 1. НАСТРОЙКИ SUPABASE =====
+   Supabase -> Project Settings -> API. Вставьте Project URL и anon public key.
+   anon-ключ публичный, его можно хранить в GitHub (доступ ограничен RLS в schema.sql).
+   НИКОГДА не вставляйте сюда service_role ключ. */
+const SUPABASE_URL = '';   // https://xxxxxxxx.supabase.co
+const SUPABASE_KEY = '';   // eyJhbGciOi...
+
+const DEMO = [
+ {id:1,title:'Galaxy S24',brand:'Samsung',price:420000,stock:15,category_id:1,category:'Смартфоны',discount_pct:5,rating:4.5,reviews_count:2,description:'6.2", 8/256 ГБ'},
+ {id:2,title:'iPhone 15',brand:'Apple',price:490000,stock:10,category_id:1,category:'Смартфоны',discount_pct:5,rating:0,reviews_count:0,description:'6.1", 128 ГБ'},
+ {id:3,title:'Redmi Note 13',brand:'Xiaomi',price:130000,stock:40,category_id:1,category:'Смартфоны',discount_pct:5,rating:4,reviews_count:1,description:'6.67", 8/256 ГБ'},
+ {id:4,title:'MacBook Air M2',brand:'Apple',price:620000,stock:6,category_id:2,category:'Ноутбуки',discount_pct:0,rating:5,reviews_count:1,description:'13.6", 8/256 ГБ'},
+ {id:5,title:'ThinkPad E14',brand:'Lenovo',price:380000,stock:9,category_id:2,category:'Ноутбуки',discount_pct:0,rating:0,reviews_count:0,description:'14", Ryzen 5, 16/512 ГБ'},
+ {id:7,title:'WH-1000XM5',brand:'Sony',price:170000,stock:14,category_id:3,category:'Наушники',discount_pct:15,rating:5,reviews_count:1,description:'Шумоподавление'},
+ {id:8,title:'AirPods Pro 2',brand:'Apple',price:120000,stock:25,category_id:3,category:'Наушники',discount_pct:15,rating:0,reviews_count:0,description:'Беспроводные, USB-C'},
+ {id:9,title:'Зарядка 65W GaN',brand:'Anker',price:16000,stock:60,category_id:4,category:'Аксессуары',discount_pct:10,rating:0,reviews_count:0,description:'USB-C, 2 порта'}
+];
+const DEMO_SPECS = {
+ 1:{screen_inches:6.2,ram_gb:8,storage_gb:256,battery_hours:20,weight_g:167,size_class:'medium',tasks:['everyday','photo','games']},
+ 2:{screen_inches:6.1,ram_gb:6,storage_gb:128,battery_hours:20,weight_g:171,size_class:'medium',tasks:['everyday','photo']},
+ 3:{screen_inches:6.67,ram_gb:8,storage_gb:256,battery_hours:24,weight_g:188,size_class:'large',tasks:['everyday','games']},
+ 4:{screen_inches:13.6,ram_gb:8,storage_gb:256,battery_hours:15,weight_g:1240,size_class:'compact',tasks:['study','work']},
+ 5:{screen_inches:14,ram_gb:16,storage_gb:512,battery_hours:10,weight_g:1410,size_class:'medium',tasks:['work','study'],warranty_months:24},
+ 7:{battery_hours:30,weight_g:250,size_class:'medium',tasks:['music','work']},
+ 8:{battery_hours:6,weight_g:5.3,size_class:'compact',tasks:['music','everyday']},
+ 9:{weight_g:112,size_class:'compact',tasks:['everyday','work'],warranty_months:6}
+};
+DEMO.forEach(p => Object.assign(p, {warranty_months:12}, DEMO_SPECS[p.id]));
+const PROMOS = {SALE10:10, WELCOME:5};      // те же коды, что в SQL-функции create_order
+
+const db = (SUPABASE_URL && SUPABASE_KEY) ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+const $ = id => document.getElementById(id);
+const money = n => Math.round(n).toLocaleString('ru-RU') + ' ₸';
+const r2 = n => Math.round(n * 100) / 100;
+const unit = p => r2(p.price * (1 - p.discount_pct / 100));     // цена со скидкой категории
+let products = [], cart = {}, promoPct = 0, promoCode = '', pending = null;
+
+/* ===== 2. КОРЗИНА В localStorage (не теряется при перезагрузке страницы) ===== */
+try { cart = JSON.parse(localStorage.getItem('cart') || '{}'); } catch { cart = {}; }
+const saveCart = () => { try { localStorage.setItem('cart', JSON.stringify(cart)); } catch {} };
+
+/* ===== 3. ЗАГРУЗКА КАТАЛОГА ===== */
+async function load(){
+  if(!db){ products = DEMO; $('status').textContent = 'Демо-режим: база не подключена'; }
+  else {
+    const {data, error} = await db.from('catalog').select('*');
+    if(error){ console.error(error); products = DEMO; $('status').textContent = 'Ошибка базы, показаны демо-данные'; }
+    else { products = data; $('status').textContent = 'База подключена'; }
+  }
+  const cats = [...new Map(products.map(p => [p.category_id, p.category]))];
+  const cur = $('cat').value;
+  $('cat').innerHTML = '<option value="0">Все категории</option>' + cats.map(([id,n]) => `<option value="${id}">${n}</option>`).join('');
+  $('cat').value = cur;
+  for(const id of Object.keys(cart)) if(!products.some(p => p.id == id)) delete cart[id];
+  render(); renderCart(); initExtras();
+}
+
+/* ===== 4. ПОИСК, ФИЛЬТР, СОРТИРОВКА ===== */
+function render(){
+  const q = $('q').value.trim().toLowerCase(), c = +$('cat').value, s = $('sort').value;
+  const rows = products.filter(p => (!c || p.category_id == c) && (p.title + ' ' + p.brand).toLowerCase().includes(q));
+  rows.sort({
+    'rating':     (a,b) => b.rating - a.rating || b.reviews_count - a.reviews_count,
+    'price-asc':  (a,b) => unit(a) - unit(b),
+    'price-desc': (a,b) => unit(b) - unit(a),
+    'title':      (a,b) => a.title.localeCompare(b.title,'ru')
+  }[s]);
+  $('grid').innerHTML = rows.length ? rows.map(p => `
+    <article class="card">
+      <span class="cat">${p.category} · ${p.brand}</span>
+      <h3>${p.title}</h3>
+      <p>${p.description || ''}</p>${chips(p)}
+      <span class="rate">${p.reviews_count ? '★ <b>' + p.rating + '</b> (' + p.reviews_count + ')' : 'Отзывов пока нет'}</span>
+      <div class="tagp">${p.discount_pct ? '<s>' + money(p.price) + '</s>' : ''}${money(unit(p))}</div>
+      ${p.discount_pct ? '<span class="off">Скидка ' + p.discount_pct + '% на категорию</span>' : ''}
+      <button data-add="${p.id}" ${p.stock ? '' : 'disabled'}>${p.stock ? 'В корзину' : 'Нет в наличии'}</button>${actions(p)}
+    </article>`).join('') : '<p class="empty">Ничего не найдено. Попробуйте другое слово или категорию.</p>';
+}
+
+/* ===== 5. КОРЗИНА И РАСЧЁТ ===== */
+function calc(){
+  let base = 0, afterCat = 0;
+  for(const [id, q] of Object.entries(cart)){
+    const p = products.find(x => x.id == id); if(!p) continue;
+    base += p.price * q; afterCat += unit(p) * q;
+  }
+  const total = r2(afterCat * (1 - promoPct / 100));
+  return {base, catOff: base - afterCat, promoOff: afterCat - total, total};
+}
+function renderCart(){
+  const ids = Object.keys(cart);
+  $('cart').innerHTML = ids.length ? ids.map(id => {
+    const p = products.find(x => x.id == id), q = cart[id];
+    return `<div class="line"><b>${p.title}</b><span>${money(unit(p) * q)}</span>
+      <div class="qty"><button data-dec="${id}" aria-label="Меньше">−</button><span>${q}</span>
+      <button data-inc="${id}" aria-label="Больше">+</button>
+      <button class="rm" data-rm="${id}">Убрать</button></div></div>`;
+  }).join('') : '<p class="empty">Корзина пуста. Добавьте товар из каталога.</p>';
+  const c = calc();
+  $('r-sub').textContent = money(c.base);
+  $('r-cat').textContent = '−' + money(c.catOff);
+  $('r-promo').textContent = '−' + money(c.promoOff);
+  $('r-total').textContent = money(c.total);
+  saveCart();
+}
+function change(id, d){
+  const p = products.find(x => x.id == id); if(!p) return;
+  const n = (cart[id] || 0) + d;
+  if(n <= 0) delete cart[id]; else cart[id] = Math.min(n, p.stock);
+  renderCart();
+}
+function applyPromo(){
+  const code = $('promo').value.trim().toUpperCase(), m = $('pmsg');
+  if(!code){ promoPct = 0; promoCode = ''; m.textContent = ''; }
+  else if(PROMOS[code]){ promoPct = PROMOS[code]; promoCode = code; m.textContent = 'Промокод применён: −' + promoPct + '%'; m.style.color = 'var(--ok)'; }
+  else { promoPct = 0; promoCode = ''; m.textContent = 'Такого промокода нет. Проверьте написание.'; m.style.color = 'var(--sale)'; }
+  renderCart();
+}
+
+/* ===== 6. ВАЛИДАЦИЯ ФОРМЫ ДОСТАВКИ ===== */
+function validate(){
+  const rules = {
+    name:  v => v.trim().length >= 2 && /\S+\s+\S+/.test(v.trim()) ? '' : 'Укажите имя и фамилию.',
+    phone: v => /^\+?[0-9\s()-]{10,}$/.test(v.trim()) ? '' : 'Телефон: не меньше 10 цифр, например +77010000000.',
+    email: v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.trim()) ? '' : 'Email должен выглядеть как name@example.com.',
+    addr:  v => v.trim().length >= 8 ? '' : 'Укажите город, улицу и дом (минимум 8 символов).'
+  };
+  let ok = true;
+  for(const k in rules){
+    const e = rules[k]($(k).value);
+    $('e-' + k).textContent = e; $(k).setAttribute('aria-invalid', e ? 'true' : 'false');
+    if(e) ok = false;
+  }
+  return ok;
+}
+
+/* ===== 7. ЗАКАЗ И ОПЛАТА =====
+   Сначала заказ СОХРАНЯЕТСЯ в базе (awaiting_payment), потом идёт оплата.
+   Если оплата не прошла, заказ остаётся (payment_failed) и его можно оплатить повторно. */
+function say(t, cls){ const m = $('msg'); m.textContent = t; m.className = cls || ''; }
+async function payRpc(orderId, ok){
+  if(!db) return;
+  const {error} = await db.rpc('pay_order', {p_order: orderId, p_ok: ok, p_error: ok ? null : 'Сбой оплаты (имитация)'});
+  if(error) throw error;
+}
+async function checkout(){
+  const btn = $('pay');
+  try{
+    if(!pending){
+      if(!Object.keys(cart).length) return say('Корзина пуста: добавьте хотя бы один товар.', 'bad');
+      if(!validate()) return say('Исправьте поля формы, они подсвечены красным.', 'bad');
+      btn.disabled = true; say('Сохраняем заказ…');
+      let orderId, total = calc().total;
+      if(db){
+        const {data, error} = await db.rpc('create_order', {
+          p_name: $('name').value.trim(), p_phone: $('phone').value.trim(), p_email: $('email').value.trim(),
+          p_address: $('addr').value.trim(), p_promo: promoCode,
+          p_items: Object.entries(cart).map(([id, q]) => ({id: +id, qty: q}))
+        });
+        if(error) throw error;
+        orderId = data.order_id; total = data.total;
+      } else orderId = Math.floor(Math.random() * 9000 + 1000);   // демо-режим
+      pending = {id: orderId, total};
+      cart = {}; promoPct = 0; promoCode = ''; $('promo').value = ''; $('pmsg').textContent = ''; renderCart();
+    }
+    btn.disabled = true; say('Оплачиваем заказ №' + pending.id + '…');
+    const fail = $('fail').checked;
+    await new Promise(r => setTimeout(r, 600));
+    await payRpc(pending.id, !fail);
+    if(fail){
+      say('Оплата не прошла, но заказ №' + pending.id + ' сохранён. Нажмите «Повторить оплату».', 'bad');
+      btn.textContent = 'Повторить оплату';
+    } else {
+      say('Оплачено! Заказ №' + pending.id + ' на сумму ' + money(pending.total) + ' принят.', 'ok');
+      pending = null; btn.textContent = 'Оформить и оплатить';
+      load();                                                      // обновить остатки
+    }
+  } catch(e){ console.error(e); say('Не получилось: ' + (e.message || e), 'bad'); }
+  finally { btn.disabled = false; }
+}
+
+/* ===== 8. СОБЫТИЯ ===== */
+/* клики по кнопкам каталога, мастера, сравнения и слежения обрабатываются в разделе 9 */
+$('cart').addEventListener('click', e => {
+  const d = e.target.dataset;
+  if(d.inc) change(d.inc, 1); else if(d.dec) change(d.dec, -1); else if(d.rm) change(d.rm, -999);
+});
+$('q').addEventListener('input', render);
+$('cat').addEventListener('change', render);
+$('sort').addEventListener('change', render);
+$('applyPromo').addEventListener('click', applyPromo);
+$('promo').addEventListener('keydown', e => { if(e.key === 'Enter') applyPromo(); });
+$('pay').addEventListener('click', checkout);
+['name','phone','email','addr'].forEach(k => $(k).addEventListener('blur', () => { if($(k).value) validate(); }));
+/* ===== 9. ХАРАКТЕРИСТИКИ, СРАВНЕНИЕ, МАСТЕР ПОДБОРА, СЛЕЖЕНИЕ ЗА ЦЕНОЙ ===== */
+const SIZES = {compact:'Компактный', medium:'Средний', large:'Крупный'};
+const TASKS = {study:'учёба', work:'работа', games:'игры', photo:'фото и видео', music:'музыка', everyday:'повседневное'};
+/* best: 'high' — чем больше, тем лучше; 'low' — чем меньше, тем лучше; нет поля — не подсвечиваем */
+const SPECS = [
+  {k:'price', label:'Цена', best:'low', get:p => unit(p), fmt:money},
+  {k:'rating', label:'Оценка покупателей', best:'high', get:p => p.reviews_count ? +p.rating : null, fmt:v => '★ ' + v},
+  {k:'warranty_months', label:'Гарантия', best:'high', fmt:v => v + ' мес.'},
+  {k:'screen_inches', label:'Экран', fmt:v => v + '"'},
+  {k:'ram_gb', label:'Оперативная память', best:'high', fmt:v => v + ' ГБ', chip:v => v + ' ГБ ОЗУ'},
+  {k:'storage_gb', label:'Встроенная память', best:'high', fmt:v => v + ' ГБ'},
+  {k:'battery_hours', label:'Автономность', best:'high', fmt:v => v + ' ч', chip:v => 'до ' + v + ' ч'},
+  {k:'weight_g', label:'Вес', best:'low', fmt:v => v + ' г'},
+  {k:'size_class', label:'Размер', fmt:v => SIZES[v] || v},
+  {k:'tasks', label:'Подходит для', fmt:v => v.map(t => TASKS[t] || t).join(', ')}
+];
+const sv = (p, s) => { const v = s.get ? s.get(p) : p[s.k]; return v == null || (Array.isArray(v) && !v.length) ? null : v; };
+
+function chips(p){
+  const keys = ['screen_inches','ram_gb','storage_gb','battery_hours','weight_g'];
+  return '<div class="chips">' + SPECS.filter(s => keys.includes(s.k) && sv(p, s) != null)
+    .map(s => '<span>' + (s.chip || s.fmt)(sv(p, s)) + '</span>').join('') + '</div>';
+}
+function actions(p){
+  const on = cmp.includes(p.id);
+  return `<div class="acts"><button class="ghost" data-cmp="${p.id}" aria-pressed="${on}">${on ? 'В сравнении ✓' : 'Сравнить'}</button>
+    <button class="ghost" data-watch="${p.id}">Следить за ценой</button></div>`;
+}
+function showTab(t){
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach(d => d.hidden = d.id !== 'tab-' + t);
+  if(t === 'compare') renderCompare();
+  if(t === 'wizard') renderWizard();
+  if(t === 'watch') renderWatch();
+}
+
+/* --- Сравнение двух товаров: лучшее значение подсвечено и помечено словом «лучше» --- */
+let cmp = [];
+function toggleCmp(id){
+  id = +id;
+  cmp = cmp.includes(id) ? cmp.filter(x => x !== id) : [...cmp, id].slice(-2);
+  $('tabCmp').textContent = 'Сравнение (' + cmp.length + '/2)';
+  render(); if(!$('tab-compare').hidden) renderCompare();
+  if(cmp.length === 2) say('Выбрано два товара: откройте вкладку «Сравнение».', 'ok');
+}
+function renderCompare(){
+  const el = $('tab-compare'), [a, b] = cmp.map(id => products.find(p => p.id === id));
+  if(!a || !b){
+    el.innerHTML = '<h2>Сравнение</h2><p class="empty">Нажмите «Сравнить» на двух товарах в каталоге' + (cmp.length ? ' (выбран один)' : '') + '.</p>';
+    return;
+  }
+  let wa = 0, wb = 0, n = 0;
+  const rows = SPECS.map(s => {
+    const va = sv(a, s), vb = sv(b, s);
+    if(va == null && vb == null) return '';
+    let win = -1;
+    if(s.best && va != null && vb != null && va !== vb){ n++; win = ((va > vb) === (s.best === 'high')) ? 0 : 1; win ? wb++ : wa++; }
+    const cell = (v, i) => `<td class="${win === i ? 'best' : ''}">${v == null ? '—' : s.fmt(v)}${win === i ? '<em>лучше</em>' : ''}</td>`;
+    return `<tr><th scope="row">${s.label}</th>${cell(va, 0)}${cell(vb, 1)}</tr>`;
+  }).join('');
+  const head = p => `<th scope="col">${p.title}<br><small>${p.brand}</small><br><button class="sm" data-add="${p.id}" ${p.stock ? '' : 'disabled'}>В корзину</button> <button class="ghost" data-cmp="${p.id}">Убрать</button></th>`;
+  el.innerHTML = `<h2>Сравнение</h2><div class="wrap"><table class="cmp"><thead><tr><th></th>${head(a)}${head(b)}</tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="verdict">${wa === wb ? 'По сравнимым характеристикам ничья.' : '<b>' + (wa > wb ? a : b).title + '</b> лучше по ' + Math.max(wa, wb) + ' из ' + n + ' сравнимых характеристик.'}</p>
+    ${a.category_id !== b.category_id ? '<p class="hint">Товары из разных категорий: сравнение условное.</p>' : ''}`;
+}
+
+/* --- Мастер подбора: 4 вопроса -> до 3 товаров из каталога --- */
+const WQ = [
+  {k:'budget', t:'Какой у вас бюджет?', o:() => [['0-50000','до 50 000 ₸'],['50000-200000','50 000 – 200 000 ₸'],['200000-500000','200 000 – 500 000 ₸'],['500000-99999999','от 500 000 ₸'],['any','Не ограничен']]},
+  {k:'task', t:'Для какой задачи нужен товар?', o:() => Object.entries(TASKS)},
+  {k:'brand', t:'Есть любимый бренд?', o:() => [['','Любой'], ...[...new Set(products.map(p => p.brand))].sort().map(b => [b, b])]},
+  {k:'size', t:'Какой размер удобнее?', o:() => [...Object.entries(SIZES), ['','Не важно']]}
+];
+let wStep = 0, wAns = {};
+function renderWizard(){
+  const el = $('tab-wizard');
+  if(wStep < 4){
+    const q = WQ[wStep];
+    el.innerHTML = `<h2>Мастер подбора</h2><p class="step">Вопрос ${wStep + 1} из 4</p><div class="bar"><i style="width:${wStep * 25}%"></i></div>
+      <h3 class="q">${q.t}</h3><div class="opts">${q.o().map(([v, l]) => `<button class="opt" data-w="${v}">${l}</button>`).join('')}</div>
+      ${wStep ? '<button class="ghost" data-wback>Назад</button>' : ''}`;
+    return;
+  }
+  const [lo, hi] = wAns.budget === 'any' ? [0, Infinity] : wAns.budget.split('-').map(Number);
+  const mk = p => {
+    const r = [], u = unit(p); let m = 0;
+    if(u >= lo && u <= hi) r.push('в вашем бюджете');
+    if(wAns.task && (p.tasks || []).includes(wAns.task)){ m++; r.push('подходит для задачи: ' + TASKS[wAns.task]); }
+    if(wAns.brand && p.brand === wAns.brand){ m++; r.push('бренд ' + p.brand); }
+    if(wAns.size && p.size_class === wAns.size){ m++; r.push('размер: ' + SIZES[p.size_class].toLowerCase()); }
+    if(p.reviews_count) r.push('оценка ★ ' + p.rating);
+    return {p, m, r, score: m * 3 + (p.reviews_count ? +p.rating / 5 : 0)};
+  };
+  const stock = products.filter(p => p.stock > 0);
+  let c = stock.filter(p => unit(p) >= lo && unit(p) <= hi).map(mk), note = '';
+  if(!c.length){
+    const dist = p => unit(p) < lo ? lo - unit(p) : unit(p) - hi;
+    c = stock.slice().sort((x, y) => dist(x) - dist(y)).slice(0, 3).map(mk);
+    note = 'В выбранный бюджет ничего не нашлось. Показываем ближайшие по цене.';
+  }
+  c.sort((x, y) => y.score - x.score || unit(x.p) - unit(y.p));
+  const strong = c.filter(x => x.m > 0);
+  if(!strong.length && !note && (wAns.task || wAns.brand || wAns.size)) note = 'Точных совпадений по задаче, бренду и размеру нет. Вот лучшие варианты в бюджете.';
+  const list = (strong.length ? strong : c).slice(0, 3);
+  el.innerHTML = `<h2>Ваша подборка</h2>${note ? '<p class="hint">' + note + '</p>' : ''}` +
+    (list.length ? `<div id="picks">${list.map(x => `<article class="card"><span class="cat">${x.p.category} · ${x.p.brand}</span><h3>${x.p.title}</h3>${chips(x.p)}
+      <div class="tagp">${money(unit(x.p))}</div><ul class="why">${x.r.map(t => '<li>' + t + '</li>').join('')}</ul>
+      <button data-add="${x.p.id}">В корзину</button>${actions(x.p)}</article>`).join('')}</div>` : '<p class="empty">Ничего не подошло.</p>') +
+    '<button class="ghost" data-wreset>Пройти заново</button>';
+}
+
+/* --- Слежение за ценой: подписка по email, уведомления создаёт триггер в БД --- */
+let email = ''; try { email = localStorage.getItem('email') || ''; } catch {}
+let wt = {subs: [], notes: []};
+const saveDemo = () => { try { localStorage.setItem('demoWatch', JSON.stringify(wt)); } catch {} };
+const validEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
+function paintBell(){
+  const n = wt.notes.filter(x => !x.is_read).length;
+  $('bellN').textContent = n; $('bell').classList.toggle('on', n > 0);
+}
+async function loadWatch(){
+  if(!email) return paintBell();
+  if(db){
+    const {data, error} = await db.rpc('watch_state', {p_email: email});
+    if(error) console.error(error); else if(data) wt = data;
+  } else {
+    try { wt = JSON.parse(localStorage.getItem('demoWatch') || 'null') || wt; } catch {}
+    wt.subs.forEach(s => { const p = products.find(x => x.id === s.product_id); if(p) s.price_now = unit(p); });
+  }
+  paintBell(); if(!$('tab-watch').hidden) renderWatch();
+}
+function fillWatchSel(){
+  const v = $('wsel').value;
+  $('wsel').innerHTML = products.map(p => `<option value="${p.id}">${p.title} — ${money(unit(p))}</option>`).join('');
+  if(v) $('wsel').value = v;
+}
+function renderWatch(){
+  $('wlists').innerHTML = '<h3 class="d">Мои подписки</h3>' + (wt.subs.length ? wt.subs.map(s => `<div class="line"><b>${s.title}</b>
+    <button class="ghost" data-unsub="${s.product_id}">Отписаться</button>
+    <small>При подписке: ${money(s.price_at_subscribe)} · сейчас: ${money(s.price_now)}${s.target_price ? ' · ждём цену не выше ' + money(s.target_price) : ''}</small></div>`).join('')
+    : '<p class="empty">Подписок пока нет. Укажите email и выберите товар.</p>') +
+    '<h3 class="d">Уведомления</h3>' + (wt.notes.length ? '<button class="ghost" data-readall>Отметить прочитанными</button>' +
+    wt.notes.map(n => `<div class="nt ${n.is_read ? '' : 'new'}">${n.is_read ? '' : '<b>Новое · </b>'}${n.message}<small>${new Date(n.created_at).toLocaleString('ru-RU')}</small></div>`).join('')
+    : '<p class="empty">Пока цена не снижалась.</p>');
+}
+async function subscribe(){
+  const em = $('wemail').value.trim().toLowerCase(), pid = +$('wsel').value, m = $('wmsg');
+  const t = $('wtarget').value ? +$('wtarget').value : null;
+  const bad = txt => { m.textContent = txt; m.className = 'bad'; };
+  if(!validEmail(em)) return bad('Введите корректный email: на него привязываются уведомления.');
+  const p = products.find(x => x.id === pid); if(!p) return bad('Выберите товар.');
+  if(t !== null && !(t > 0 && t < unit(p))) return bad('Желаемая цена должна быть больше 0 и ниже текущей (' + money(unit(p)) + ').');
+  email = em; try { localStorage.setItem('email', em); } catch {}
+  if(db){
+    const {error} = await db.rpc('subscribe_price', {p_email: em, p_product: pid, p_target: t});
+    if(error) return bad('Не получилось: ' + error.message);
+  } else {
+    wt.subs = wt.subs.filter(s => s.product_id !== pid);
+    wt.subs.unshift({product_id: pid, title: p.title, price_at_subscribe: unit(p), price_now: unit(p), target_price: t});
+    saveDemo();
+  }
+  m.textContent = 'Готово! Вы следите за «' + p.title + '».'; m.className = 'ok';
+  loadWatch();
+}
+async function unsubscribe(pid){
+  if(db){ const {error} = await db.rpc('unsubscribe_price', {p_email: email, p_product: pid}); if(error) console.error(error); }
+  else { wt.subs = wt.subs.filter(s => s.product_id !== pid); saveDemo(); }
+  loadWatch();
+}
+async function readAll(){
+  if(db) await db.rpc('mark_notifications_read', {p_email: email});
+  else { wt.notes.forEach(n => n.is_read = true); saveDemo(); }
+  loadWatch();
+}
+function demoDrop(){            // только в демо-режиме: имитация триггера БД
+  const p = products.find(x => x.id === +$('wsel').value); if(!p) return;
+  const old = unit(p); p.price = Math.round(p.price * 0.9); const nw = unit(p);
+  wt.subs.forEach(s => {
+    if(s.product_id !== p.id) return;
+    s.price_now = nw;
+    if(!s.target_price || nw <= s.target_price)
+      wt.notes.unshift({id: Date.now(), message: `Цена на «${p.title}» снизилась: ${money(old)} → ${money(nw)} ₸`, is_read: false, created_at: new Date().toISOString()});
+  });
+  saveDemo(); render(); fillWatchSel(); renderCart(); paintBell(); renderWatch();
+}
+function initExtras(){
+  $('tabCmp').textContent = 'Сравнение (' + cmp.length + '/2)';
+  fillWatchSel(); if(!$('wemail').value) $('wemail').value = email;
+  $('wdrop').hidden = !!db; $('whint').hidden = !db;
+  if(!$('tab-wizard').hidden) renderWizard();
+  loadWatch();
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const d = b.dataset;
+  if(d.add) change(d.add, 1);
+  else if(d.cmp) toggleCmp(d.cmp);
+  else if(d.watch){ showTab('watch'); $('wsel').value = d.watch; $('wemail').focus(); }
+  else if(d.tab) showTab(d.tab);
+  else if(d.go) showTab(d.go);
+  else if(d.w !== undefined){ wAns[WQ[wStep].k] = d.w; wStep++; renderWizard(); }
+  else if(d.wback !== undefined){ wStep--; renderWizard(); }
+  else if(d.wreset !== undefined){ wStep = 0; wAns = {}; renderWizard(); }
+  else if(d.unsub) unsubscribe(+d.unsub);
+  else if(d.readall !== undefined) readAll();
+});
+$('wsub').addEventListener('click', subscribe);
+$('wdrop').addEventListener('click', demoDrop);
+$('wemail').addEventListener('change', () => {          // вернувшийся клиент вводит email и видит свои уведомления
+  const v = $('wemail').value.trim().toLowerCase();
+  if(validEmail(v)){ email = v; try { localStorage.setItem('email', v); } catch {} loadWatch(); }
+});
+setInterval(loadWatch, 30000);                           // проверка новых уведомлений раз в 30 секунд
+
+load();
+</script>
+</body>
+</html>
